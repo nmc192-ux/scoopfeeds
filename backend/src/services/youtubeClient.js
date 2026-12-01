@@ -17,6 +17,7 @@
 //   5. Run: node scripts/youtube-auth.mjs to get the refresh token
 //   6. Set all three env vars in Hostinger → redeploy
 
+import { assertAutopostAllowed } from "./autopostKillSwitch.js";
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -133,6 +134,7 @@ async function _getAccessToken() {
 //
 export async function uploadToYouTube({ filePath, title, description = "", tags = [], category = 25, isShort = true,
   containsSyntheticMedia = true } = {}) {
+  assertAutopostAllowed("youtube"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   if (!isYouTubeConfigured()) throw new Error("YouTube not configured (YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN missing)");
   if (!filePath || !existsSync(filePath)) throw new Error(`YouTube upload: file not found at ${filePath}`);
 

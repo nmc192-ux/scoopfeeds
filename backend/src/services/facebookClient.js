@@ -39,6 +39,7 @@
 //
 // Optional: FACEBOOK_HANDLE — username shown after facebook.com/ in post URLs.
 
+import { assertAutopostAllowed } from "./autopostKillSwitch.js";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -272,6 +273,7 @@ const FB_VIDEO_TIMEOUT_MS =
  * @param {{ filePath: string, title?: string, description?: string }} args
  */
 export async function postVideoToFacebook({ filePath, title = "", description = "" }) {
+  assertAutopostAllowed("facebook"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   const t = _loadToken();
   if (!t) throw new Error("facebook not configured");
   if (!filePath) throw new Error("postVideoToFacebook: filePath is required");
@@ -409,6 +411,7 @@ export async function postVideoToFacebook({ filePath, title = "", description = 
 const COVER_REJECTED = /cover_url|unknown parameter|invalid parameter|param cover/i;
 
 export async function postReelToFacebook({ filePath, caption = "", coverUrl = null }) {
+  assertAutopostAllowed("facebook"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   const t = _loadToken();
   if (!t) throw new Error("facebook not configured");
 
@@ -516,6 +519,7 @@ export function updateStoredFbToken(pageToken, pageId) {
 //   3. Either of the photo paths failing → fall back to a plain link post.
 // Returns { id, url }.
 export async function postToFacebook({ text, imageBuffer, imageUrl, link }) {
+  assertAutopostAllowed("facebook"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   if (!_loadToken()) throw new Error("facebook not configured");
   if (imageBuffer) {
     try {

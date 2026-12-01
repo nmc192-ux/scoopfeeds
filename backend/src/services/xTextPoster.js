@@ -25,6 +25,7 @@
 // same one-or-two-tag rule the video captions use.
 
 import { logger } from "./logger.js";
+import { autopostBlocked } from "./autopostKillSwitch.js";
 import {
   listFreshPendingXPosts, markXPostsPosted, countXTextPostsSince,
   getArticleEntitiesForTagging,
@@ -262,6 +263,10 @@ export async function runXTextCycle({ now = Date.now(), deps = {} } = {}) {
     _cardBytes = cardBytesFor,
   } = deps;
 
+  if (autopostBlocked("x")) {
+    // DrJ, 1 Dec 2026: automated X posts are stopped whatever the flags say.
+    return { status: "stopped" };
+  }
   if (!xTextEnabled()) {
     // The cron still fires at :10 and :40. Say why, but only when the old
     // switch is on — that is the host that was posting, and a silent return

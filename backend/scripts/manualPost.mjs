@@ -49,6 +49,10 @@ import os from "os";
 import { assertPublishAllowed } from "../src/services/videoPakistanBlock.js";
 import { isSensitiveHeadline, isExplicitHarmHeadline } from "../src/services/editorialSensitivity.js";
 import { VIDEOS_DIR } from "../src/services/videoArtifacts.js";
+import { markManualPostProcess } from "../src/services/autopostKillSwitch.js";
+// A person runs this script by hand, so its posts are not auto-generated and
+// the 1 Dec 2026 autopost stop does not apply to it (autopostKillSwitch.js).
+markManualPostProcess();
 import { uploadToYouTube, isYouTubeConfigured, getChannelInfo } from "../src/services/youtubeClient.js";
 import { postReelToFacebook, isFacebookConfigured } from "../src/services/facebookClient.js";
 import { postVideoToThreads, isThreadsConfigured } from "../src/services/threadsClient.js";

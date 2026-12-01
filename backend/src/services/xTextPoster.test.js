@@ -214,6 +214,11 @@ test("no publisher means no dangling label", () => {
 
 import { splitForThread, numberThread, stripPartMarkers } from "./xTextPoster.js";
 
+// These tests exercise the x posting path itself, so they lift the
+// 1 Dec 2026 autopost stop for x in this test process only
+// (autopostKillSwitch.test.js pins the stop itself).
+process.env.AUTOPOST_UNBLOCK = "x";
+
 const graphemes = (s) => [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].length;
 
 test("long prose becomes a chain, and nothing is lost", () => {

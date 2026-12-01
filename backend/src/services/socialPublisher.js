@@ -30,6 +30,7 @@ import { isLinkedinConfigured, postToLinkedin } from "./linkedinClient.js";
 import { isPinterestConfigured, postToPinterest } from "./pinterestClient.js";
 import { ensureIgSummary } from "./igSummaryService.js";
 import { logger } from "./logger.js";
+import { autopostBlocked } from "./autopostKillSwitch.js";
 import { HEARTBEAT_PING_URLS, pingHeartbeat, pingFail, uniformFailure } from "./heartbeatPing.js";
 
 const SITE = (process.env.PRIMARY_SITE_URL || "https://scoopfeeds.com").replace(/\/+$/, "");
@@ -449,6 +450,12 @@ function adapterFor(platform) {
 export async function runPlatformCycle(platform, { dryRun = false, minCredibility, withinMs } = {}) {
   const adapter = adapterFor(platform);
 
+  // DrJ, 1 Dec 2026: automated posts to X, Facebook, Instagram, YouTube and
+  // Threads are stopped. Checked before anything is composed or rendered.
+  if (autopostBlocked(platform)) {
+    return { platform, posted: false, reason: "stopped_by_drj" };
+  }
+
   if (!adapter.enabled()) {
     return { platform, posted: false, reason: "not_configured" };
   }
@@ -640,6 +647,7 @@ function pingHeartbeatUrl(pathSuffix = "") {
 // excluded; only compose/post failures count.
 const SOCIAL_HEALTHY_DECLINES = new Set([
   "not_configured", "cadence_guard", "no_candidate", "all_filtered", "dry_run",
+  "stopped_by_drj",
 ]);
 const SOCIAL_MIN_ATTEMPTS = () =>
   Number.parseInt(process.env.SOCIAL_FAIL_PING_MIN_ATTEMPTS || "", 10) || 2;
@@ -689,6 +697,7 @@ export function getSocialCycleHealth() {
   const platforms = [];
   for (const [name, adapter] of Object.entries(ADAPTERS)) {
     if (!adapter.enabled()) continue; // only judge platforms we're actually running
+    if (autopostBlocked(name)) continue; // stopped on purpose (DrJ, 1 Dec 2026) — not stale
     const lastAt      = lastPostAt(name);
     const thresholdMs = adapter.minIntervalMs * PLATFORM_STALE_MULTIPLIER;
     const ageMs       = lastAt ? now - lastAt : null;
@@ -864,6 +873,6 @@ export async function runSocialCycleWithTimeout({ timeoutMs, cycleFn = runAllPla
 
 export function listEnabledPlatforms() {
   return Object.entries(ADAPTERS)
-    .filter(([, a]) => a.enabled())
+    .filter(([name, a]) => a.enabled() && !autopostBlocked(name))
     .map(([name]) => name);
 }

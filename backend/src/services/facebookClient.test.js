@@ -20,6 +20,11 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+// These tests exercise the facebook posting path itself, so they lift the
+// 1 Dec 2026 autopost stop for facebook in this test process only
+// (autopostKillSwitch.test.js pins the stop itself).
+process.env.AUTOPOST_UNBLOCK = "facebook";
+
 const TMP = mkdtempSync(path.join(os.tmpdir(), "fbclient-"));
 process.env.SCOOP_PERSISTENT_DATA_DIR = TMP;
 process.env.FACEBOOK_PAGE_ID = "1126859220500685";
