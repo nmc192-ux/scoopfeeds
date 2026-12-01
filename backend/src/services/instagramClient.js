@@ -36,6 +36,7 @@
 //   - Aspect ratio: 4:5 to 1.91:1. 1080x1080 (square) is the safest choice.
 //   - Max size 8MB.
 
+import { assertAutopostAllowed } from "./autopostKillSwitch.js";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "fs";
 import { withNetworkRetry, fetchTimeout } from "./httpRetry.js";
 import path from "path";
@@ -152,6 +153,7 @@ async function _waitForFinished(creationId, { maxAttempts = 10, gapMs = 1500 } =
 // Required env (same as image posts):
 //   INSTAGRAM_USER_ID + FACEBOOK_PAGE_TOKEN (or INSTAGRAM_ACCESS_TOKEN)
 export async function postReelToInstagram({ videoUrl, caption = "", coverUrl = null }) {
+  assertAutopostAllowed("instagram"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   const t = _loadToken();
   if (!t) throw new Error("instagram not configured");
   if (!videoUrl) throw new Error("postReelToInstagram requires a videoUrl");
@@ -228,6 +230,7 @@ export async function postReelToInstagram({ videoUrl, caption = "", coverUrl = n
 //   imageUrls — array of 2-10 public image URLs (Meta fetches them server-side)
 //   altTexts  — optional parallel array of alt texts (one per slide)
 export async function postCarouselToInstagram({ text, imageUrls, altTexts = [] }) {
+  assertAutopostAllowed("instagram"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   const t = _loadToken();
   if (!t) throw new Error("instagram not configured");
   if (!Array.isArray(imageUrls) || imageUrls.length < 2 || imageUrls.length > 10) {
@@ -309,6 +312,7 @@ export async function postCarouselToInstagram({ text, imageUrls, altTexts = [] }
 //              Passed to the media container as `alt_text`. Improves
 //              accessibility AND feeds IG's image-understanding ranking signal.
 export async function postToInstagram({ text, imageUrl, altText = "" }) {
+  assertAutopostAllowed("instagram"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   const t = _loadToken();
   if (!t) throw new Error("instagram not configured");
   if (!imageUrl) throw new Error("instagram requires an image_url (no text-only posts)");

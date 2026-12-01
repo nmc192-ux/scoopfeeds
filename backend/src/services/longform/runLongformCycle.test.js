@@ -20,6 +20,11 @@ import { runLongformCycle, longformCycleJob } from "./runLongformCycle.js";
 import { qcVerdict } from "./longformQcGate.js";
 import { claimEvent } from "./longformCycle.js";
 
+// These tests exercise the youtube posting path itself, so they lift the
+// 1 Dec 2026 autopost stop for youtube in this test process only
+// (autopostKillSwitch.test.js pins the stop itself).
+process.env.AUTOPOST_UNBLOCK = "youtube";
+
 const NOW = 1_790_000_000_000;
 
 const withEnv = (v, fn) => {

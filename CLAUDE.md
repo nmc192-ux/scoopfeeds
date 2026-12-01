@@ -217,6 +217,11 @@ check is a FAIL. Loosening it is stop-list item 5. See `docs/radio/content-safet
 the loop may have caused the YouTube account suspension. Do not turn it back on, change its
 default, or recommend doing so; that is stop-list item 7 in `docs/engine/full-throttle.md`.
 
+**Automated posts to X, Facebook, Instagram, YouTube and Threads are STOPPED (DrJ, 2026-12-01).**
+Enforced in code by `backend/src/services/autopostKillSwitch.js`, inside each platform client, so it holds
+whatever the env flags say. Bluesky is left as it is. Do not remove the block, shrink its list, or set
+`AUTOPOST_UNBLOCK`; lifting it is DrJ's decision (a new public post type, stop-list item 4).
+
 **ONE SCOPED EXCEPTION, decided by DrJ 2026-08-25: the long-form autopost loop.**
 When `LONGFORM_AUTOPOST_ENABLED=1`, that loop selects a topic, writes, renders,
 gates and publishes a film **without a human ack before the publishAt slot**

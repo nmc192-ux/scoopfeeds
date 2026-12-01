@@ -107,6 +107,9 @@ the site is English-only.
 - **Market odds stay hidden** until the Markets fix lands (stop-list item 6 to re-enable).
 - **No automated Shorts** (DrJ, 15 Oct 2026): the automated Shorts loop is off in production
   (`VIDEO_AUTOPOST_ENABLED=0`) and stays off; re-enabling it is stop-list item 7.
+- **No automated posts to X, Facebook, Instagram, YouTube or Threads** (DrJ, 1 Dec 2026):
+  blocked in code by `backend/src/services/autopostKillSwitch.js`. Bluesky is left as it is.
+  Lifting the block for any platform (`AUTOPOST_UNBLOCK`, or editing the list) is stop-list item 4.
 - **AI-written "What we know"** on dossiers is allowed, with a disclosure line, once the
   coherence gate is live — this lifts the old mechanical-only header rule for that block only.
 

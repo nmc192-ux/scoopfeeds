@@ -28,6 +28,7 @@
 // env file). OAuth 1.0a access tokens do not expire and never rotate. For a
 // daemon posting as itself, that is the right trade.
 
+import { assertAutopostAllowed } from "./autopostKillSwitch.js";
 import { createHmac, randomBytes } from "crypto";
 import { readFileSync, statSync, existsSync } from "fs";
 import { logger } from "./logger.js";
@@ -258,6 +259,7 @@ export function fitPost(text, max = 280) {
  * previous part's id.
  */
 export async function postToX({ text, filePath = null, imageBytes = null, replyToId = null, onStep = () => {} } = {}) {
+  assertAutopostAllowed("x"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   if (!isXConfigured()) throw new Error("X not configured (X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_SECRET)");
   const body = fitPost(assertNoLink(text));
 

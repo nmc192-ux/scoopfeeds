@@ -16,6 +16,7 @@
 // Threads requires images to be reachable by URL — no binary upload. The
 // publisher passes our /api/cards/og/<id>.png URL through.
 
+import { assertAutopostAllowed } from "./autopostKillSwitch.js";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -250,6 +251,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * video or throws with the reason.
  */
 export async function postVideoToThreads({ text, videoUrl }) {
+  assertAutopostAllowed("threads"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   const t = loadToken();
   if (!t || !t.userId) throw new Error("threads not configured");
   if (!videoUrl) throw new Error("postVideoToThreads requires a videoUrl — there is no upload path");
@@ -287,6 +289,7 @@ export async function postVideoToThreads({ text, videoUrl }) {
 }
 
 export async function postToThreads({ text, imageUrl }) {
+  assertAutopostAllowed("threads"); // DrJ, 1 Dec 2026 — see autopostKillSwitch.js
   const t = loadToken();
   if (!t || !t.userId) throw new Error("threads not configured");
   const params = imageUrl

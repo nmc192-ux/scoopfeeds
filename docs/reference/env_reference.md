@@ -660,6 +660,7 @@ dispatched.
 
 | Var | Default | Prod | Runtime-flip | Purpose |
 |---|---|---|---|---|
+| `AUTOPOST_UNBLOCK` | unset (**X, Facebook, Instagram, YouTube and Threads all stopped**) | unset | yes (read on every post) | **DrJ, 1 Dec 2026: stop all automated posts to X, Facebook, Instagram, YouTube and Threads; leave Bluesky as it is.** Enforced in code by `services/autopostKillSwitch.js`, checked inside each platform client's post function, so every automated path (this social cycle, X headline cards, Shorts autopost and its cross-posts, the publish-and-approve cycle, the render-worker publish route, the long-form loop) refuses before anything is sent, whatever its own flag says. Comma-separated platform names listed here are let through again. Setting it is DrJ's decision, not the engine's. Bluesky, LinkedIn, Pinterest, TikTok and the radio live streams are not affected. `scripts/manualPost.mjs`, run by hand, is not blocked. |
 | `ENABLE_AUTO_SOCIAL` | `true` | **`false`** | restart | Gates **cron registration**, not a step inside ingestion. Off in prod because social is driven from the host crontab instead. |
 | `SOCIAL_TAIL_TIMEOUT_MS` | `600000` (10m) | default | yes | Still bounds the cycle. Kept: it no longer protects ingestion, but it stops one wedged run holding the worker's social slot. |
 

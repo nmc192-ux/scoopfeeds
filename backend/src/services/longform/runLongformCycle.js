@@ -32,6 +32,7 @@ import {
   recordFailure, recordPublished, isLongformAutopostEnabled,
 } from "./longformCycle.js";
 import { publishIfPassed, formatVerdict } from "./longformQcGate.js";
+import { autopostBlocked } from "../autopostKillSwitch.js";
 
 /**
  * @param {object} deps  every side effect, injected
@@ -53,6 +54,12 @@ export async function runLongformCycle({
   }
 
   // ── 1. cheap refusals ────────────────────────────────────────────────────
+  // DrJ, 1 Dec 2026: automated YouTube posting is stopped. The film's only
+  // destination is YouTube, so nothing is selected, written or rendered.
+  if (autopostBlocked("youtube")) {
+    logger.info("🎬 longform cycle skipped (stopped) — automated YouTube posting is stopped (DrJ, 1 Dec 2026)");
+    return { skipped: "stopped", reason: "automated YouTube posting is stopped (DrJ, 1 Dec 2026)" };
+  }
   const quota = quotaSnapshot();
   const refusal = preflight({
     recentPublishedAt: recentPublishTimes(db, { now }),
